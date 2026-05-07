@@ -1,0 +1,846 @@
+import { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import {
+  TrendingUp, TrendingDown, DollarSign, Users, CreditCard, FileText,
+  ArrowUpRight, ArrowDownLeft, Building2, Wallet, Receipt, BarChart3,
+  PieChart, Download, Plus, Search, Filter, ChevronRight, AlertCircle,
+  CheckCircle2, Clock, Calendar, Banknote, ShoppingCart, Package,
+  Briefcase, UserCheck, Calculator, Scale, RefreshCw, ExternalLink
+} from 'lucide-react';
+import AdminLayout from '../../components/AdminLayout';
+
+// ── Mock data ──────────────────────────────────────────────
+
+const kpis = [
+  {
+    id: 'revenue',
+    label: 'მთლიანი შემოსავალი',
+    value: '84,320 ₾',
+    raw: 84320,
+    change: '+18.4%',
+    up: true,
+    icon: TrendingUp,
+    color: 'emerald',
+    sub: 'ამ თვეში',
+  },
+  {
+    id: 'expenses',
+    label: 'მთლიანი ხარჯები',
+    value: '31,750 ₾',
+    raw: 31750,
+    change: '+5.2%',
+    up: false,
+    icon: TrendingDown,
+    color: 'rose',
+    sub: 'ამ თვეში',
+  },
+  {
+    id: 'profit',
+    label: 'წმინდა მოგება',
+    value: '52,570 ₾',
+    raw: 52570,
+    change: '+24.1%',
+    up: true,
+    icon: DollarSign,
+    color: 'primary',
+    sub: '62.3% მარჟა',
+  },
+  {
+    id: 'cashflow',
+    label: 'ფულის ბრუნვა',
+    value: '67,140 ₾',
+    raw: 67140,
+    change: '+11.8%',
+    up: true,
+    icon: Banknote,
+    color: 'violet',
+    sub: 'cash flow',
+  },
+];
+
+const salesData = [
+  { month: 'იან', revenue: 52000, expenses: 24000, profit: 28000 },
+  { month: 'თებ', revenue: 61000, expenses: 26000, profit: 35000 },
+  { month: 'მარ', revenue: 58000, expenses: 27500, profit: 30500 },
+  { month: 'აპრ', revenue: 74000, expenses: 29000, profit: 45000 },
+  { month: 'მაი', revenue: 69000, expenses: 28000, profit: 41000 },
+  { month: 'ივნ', revenue: 84320, expenses: 31750, profit: 52570 },
+];
+
+const maxRevenue = Math.max(...salesData.map(d => d.revenue));
+
+const transactions = [
+  { id: 'TX-001', type: 'income', desc: 'iPhone 15 Pro — გიორგი მ.', amount: 3299, date: '2025-06-15', status: 'completed', cat: 'გაყიდვა' },
+  { id: 'TX-002', type: 'income', desc: 'Sony WH-1000XM5 × 3', amount: 3297, date: '2025-06-15', status: 'completed', cat: 'გაყიდვა' },
+  { id: 'TX-003', type: 'expense', desc: 'Apple Inc. — მომწოდებელი', amount: -12400, date: '2025-06-14', status: 'completed', cat: 'შესყიდვა' },
+  { id: 'TX-004', type: 'income', desc: 'Samsung Galaxy Tab S9+', amount: 2199, date: '2025-06-14', status: 'completed', cat: 'გაყიდვა' },
+  { id: 'TX-005', type: 'expense', desc: 'TBC Bank — კომისია', amount: -145, date: '2025-06-13', status: 'completed', cat: 'საბანკო' },
+  { id: 'TX-006', type: 'expense', desc: 'ოფისის ქირა — ივნისი', amount: -2400, date: '2025-06-12', status: 'completed', cat: 'ხარჯი' },
+  { id: 'TX-007', type: 'income', desc: 'JBL Charge 5 × 5', amount: 2595, date: '2025-06-12', status: 'pending', cat: 'გაყიდვა' },
+  { id: 'TX-008', type: 'expense', desc: 'Samsung — მომწოდებელი', amount: -8900, date: '2025-06-11', status: 'completed', cat: 'შესყიდვა' },
+  { id: 'TX-009', type: 'income', desc: 'AirPods Pro 2 × 2', amount: 2198, date: '2025-06-11', status: 'completed', cat: 'გაყიდვა' },
+  { id: 'TX-010', type: 'expense', desc: 'მარკეტინგი — Meta Ads', amount: -890, date: '2025-06-10', status: 'completed', cat: 'ხარჯი' },
+];
+
+const employees = [
+  { id: 1, name: 'ნინო ბერიძე', role: 'გაყიდვების მენეჯერი', salary: 2800, bonus: 420, status: 'paid', hours: 176 },
+  { id: 2, name: 'გიორგი კვარაცხელია', role: 'ბუღალტერი', salary: 3200, bonus: 0, status: 'paid', hours: 176 },
+  { id: 3, name: 'მარიამ ჩიქოვანი', role: 'POS ოპერატორი', salary: 1800, bonus: 200, status: 'paid', hours: 160 },
+  { id: 4, name: 'დავით ლომიძე', role: 'საწყობის მენეჯერი', salary: 2200, bonus: 150, status: 'pending', hours: 172 },
+  { id: 5, name: 'ანა ხაჩიძე', role: 'IT სპეციალისტი', salary: 3800, bonus: 500, status: 'paid', hours: 176 },
+];
+
+const expenseCategories = [
+  { name: 'შესყიდვები', amount: 18400, percent: 58, color: '#6366f1' },
+  { name: 'ხელფასები', amount: 7250, percent: 23, color: '#8b5cf6' },
+  { name: 'ქირა + კომუნ.', amount: 2850, percent: 9, color: '#10b981' },
+  { name: 'მარკეტინგი', amount: 1890, percent: 6, color: '#f59e0b' },
+  { name: 'სხვა', amount: 1360, percent: 4, color: '#f43f5e' },
+];
+
+const TABS = [
+  { id: 'overview', label: 'მიმოხილვა', icon: BarChart3 },
+  { id: 'transactions', label: 'ტრანზაქციები', icon: Receipt },
+  { id: 'payroll', label: 'ხელფასები', icon: Users },
+  { id: 'reports', label: 'რეპორტები', icon: FileText },
+  { id: 'integrations', label: 'ინტეგრაციები', icon: Building2 },
+];
+
+// ── Color helpers ──────────────────────────────────────────
+const colorMap: Record<string, string> = {
+  emerald: 'text-emerald-500 bg-emerald-500/10',
+  rose: 'text-rose-500 bg-rose-500/10',
+  primary: 'text-primary bg-primary/10',
+  violet: 'text-violet-500 bg-violet-500/10',
+};
+
+// ── Overview Tab ───────────────────────────────────────────
+function OverviewTab() {
+  return (
+    <div className="space-y-6">
+      {/* KPI Cards */}
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
+        {kpis.map((kpi, i) => (
+          <motion.div
+            key={kpi.id}
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: i * 0.06 }}
+            className="bg-card border border-border rounded-2xl p-5"
+          >
+            <div className="flex items-center justify-between mb-4">
+              <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${colorMap[kpi.color]}`}>
+                <kpi.icon size={18} />
+              </div>
+              <span className={`text-xs font-mono font-bold flex items-center gap-0.5 ${kpi.up ? 'text-emerald-500' : 'text-rose-500'}`}>
+                {kpi.up ? <ArrowUpRight size={12} /> : <ArrowDownLeft size={12} />}
+                {kpi.change}
+              </span>
+            </div>
+            <p className="font-display font-black text-2xl leading-tight">{kpi.value}</p>
+            <p className="text-xs font-semibold text-foreground/80 mt-0.5">{kpi.label}</p>
+            <p className="text-[11px] text-muted-foreground mt-0.5">{kpi.sub}</p>
+          </motion.div>
+        ))}
+      </div>
+
+      {/* Chart + Expense breakdown */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        {/* Bar chart */}
+        <div className="lg:col-span-2 bg-card border border-border rounded-2xl p-6">
+          <div className="flex items-center justify-between mb-6">
+            <div>
+              <h3 className="font-display font-bold text-base">შემოსავალი vs ხარჯები</h3>
+              <p className="text-xs text-muted-foreground">ბოლო 6 თვე</p>
+            </div>
+            <div className="flex items-center gap-4 text-xs text-muted-foreground">
+              <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-primary/80 inline-block" />შემოსავალი</span>
+              <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-rose-500/60 inline-block" />ხარჯები</span>
+              <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-emerald-500/60 inline-block" />მოგება</span>
+            </div>
+          </div>
+          <div className="flex items-end gap-3 h-48">
+            {salesData.map((d, i) => {
+              const rH = (d.revenue / maxRevenue) * 100;
+              const eH = (d.expenses / maxRevenue) * 100;
+              const pH = (d.profit / maxRevenue) * 100;
+              const isLast = i === salesData.length - 1;
+              return (
+                <div key={d.month} className="flex-1 flex flex-col items-center gap-1">
+                  <div className="w-full flex items-end gap-0.5" style={{ height: '168px' }}>
+                    <motion.div
+                      initial={{ height: 0 }}
+                      animate={{ height: `${rH}%` }}
+                      transition={{ delay: i * 0.05, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                      className={`flex-1 rounded-t-md ${isLast ? 'bg-primary' : 'bg-primary/40'}`}
+                    />
+                    <motion.div
+                      initial={{ height: 0 }}
+                      animate={{ height: `${eH}%` }}
+                      transition={{ delay: i * 0.05 + 0.1, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                      className="flex-1 rounded-t-md bg-rose-500/50"
+                    />
+                    <motion.div
+                      initial={{ height: 0 }}
+                      animate={{ height: `${pH}%` }}
+                      transition={{ delay: i * 0.05 + 0.2, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                      className="flex-1 rounded-t-md bg-emerald-500/60"
+                    />
+                  </div>
+                  <span className="text-[11px] text-muted-foreground font-mono">{d.month}</span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Expense donut */}
+        <div className="bg-card border border-border rounded-2xl p-6">
+          <h3 className="font-display font-bold text-base mb-1">ხარჯების სტრუქტურა</h3>
+          <p className="text-xs text-muted-foreground mb-5">ივნისი 2025</p>
+          {/* Simple visual donut using stacked bars */}
+          <div className="relative mb-5">
+            <div className="flex rounded-xl overflow-hidden h-4">
+              {expenseCategories.map(c => (
+                <motion.div
+                  key={c.name}
+                  initial={{ scaleX: 0 }}
+                  animate={{ scaleX: 1 }}
+                  transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+                  style={{ width: `${c.percent}%`, background: c.color }}
+                  className="origin-left"
+                />
+              ))}
+            </div>
+          </div>
+          <div className="space-y-3">
+            {expenseCategories.map(cat => (
+              <div key={cat.name} className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <span className="w-2.5 h-2.5 rounded-sm shrink-0" style={{ background: cat.color }} />
+                  <span className="text-xs text-muted-foreground">{cat.name}</span>
+                </div>
+                <div className="flex items-center gap-3">
+                  <span className="text-[11px] font-mono text-muted-foreground">{cat.percent}%</span>
+                  <span className="text-xs font-bold font-mono">{cat.amount.toLocaleString()} ₾</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Recent transactions preview */}
+      <div className="bg-card border border-border rounded-2xl p-6">
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="font-display font-bold text-base">ბოლო ოპერაციები</h3>
+          <span className="text-xs text-primary cursor-pointer hover:underline">ყველა ნახვა →</span>
+        </div>
+        <div className="space-y-2">
+          {transactions.slice(0, 5).map(tx => (
+            <div key={tx.id} className="flex items-center gap-3 py-2 border-b border-border/40 last:border-0">
+              <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
+                tx.type === 'income' ? 'bg-emerald-500/10 text-emerald-500' : 'bg-rose-500/10 text-rose-500'
+              }`}>
+                {tx.type === 'income' ? <ArrowUpRight size={14} /> : <ArrowDownLeft size={14} />}
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-medium truncate">{tx.desc}</p>
+                <p className="text-[11px] text-muted-foreground">{tx.date} · {tx.cat}</p>
+              </div>
+              <span className={`text-sm font-mono font-bold ${tx.type === 'income' ? 'text-emerald-500' : 'text-rose-500'}`}>
+                {tx.type === 'income' ? '+' : ''}{tx.amount.toLocaleString()} ₾
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* P&L summary */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {[
+          { label: 'ბრუნვითი უწყისი', icon: Scale, desc: 'სადებეტო/საკრედიტო ბალანსი', status: 'balanced', value: '0 ₾' },
+          { label: 'მოგება/ზარალი', icon: PieChart, desc: 'EBITDA 62.3%', status: 'profit', value: '+52,570 ₾' },
+          { label: 'ბალანსი', icon: Calculator, desc: 'აქტივები: 184,200 ₾', status: 'positive', value: '184,200 ₾' },
+        ].map(item => (
+          <div key={item.label} className="bg-card border border-border rounded-2xl p-5">
+            <div className="flex items-center gap-3 mb-3">
+              <div className="w-9 h-9 bg-primary/10 rounded-xl flex items-center justify-center">
+                <item.icon size={16} className="text-primary" />
+              </div>
+              <div>
+                <p className="text-sm font-semibold">{item.label}</p>
+                <p className="text-[11px] text-muted-foreground">{item.desc}</p>
+              </div>
+            </div>
+            <p className="font-display font-black text-xl text-emerald-500">{item.value}</p>
+            <button className="mt-3 text-xs text-primary hover:underline flex items-center gap-1">
+              სრული ანგარიში <ChevronRight size={11} />
+            </button>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ── Transactions Tab ───────────────────────────────────────
+function TransactionsTab() {
+  const [search, setSearch] = useState('');
+  const [typeFilter, setTypeFilter] = useState<'all' | 'income' | 'expense'>('all');
+
+  const filtered = transactions.filter(tx => {
+    const matchType = typeFilter === 'all' || tx.type === typeFilter;
+    const matchSearch = tx.desc.toLowerCase().includes(search.toLowerCase()) || tx.cat.toLowerCase().includes(search.toLowerCase());
+    return matchType && matchSearch;
+  });
+
+  return (
+    <div className="space-y-4">
+      {/* Toolbar */}
+      <div className="flex flex-col sm:flex-row gap-3">
+        <div className="relative flex-1">
+          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+          <input
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            placeholder="ოპერაციის ძებნა..."
+            className="w-full pl-9 pr-4 py-2.5 text-sm bg-muted/50 border border-border rounded-xl focus:outline-none focus:border-primary/50"
+          />
+        </div>
+        <div className="flex items-center gap-2">
+          {(['all', 'income', 'expense'] as const).map(t => (
+            <button
+              key={t}
+              onClick={() => setTypeFilter(t)}
+              className={`px-3 py-2 text-xs font-semibold rounded-lg transition-all ${
+                typeFilter === t ? 'gradient-bg text-white' : 'bg-muted text-muted-foreground hover:bg-muted/80'
+              }`}
+            >
+              {t === 'all' ? 'ყველა' : t === 'income' ? 'შემოსავალი' : 'ხარჯები'}
+            </button>
+          ))}
+          <button className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg bg-muted text-muted-foreground hover:bg-muted/80 transition-all">
+            <Download size={13} /> ექსპორტი
+          </button>
+          <button className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg gradient-bg text-white shadow-md shadow-primary/20">
+            <Plus size={13} /> ოპერაცია
+          </button>
+        </div>
+      </div>
+
+      {/* Summary row */}
+      <div className="grid grid-cols-3 gap-3">
+        {[
+          { label: 'სულ შემოსავალი', val: transactions.filter(t => t.type === 'income').reduce((a, b) => a + b.amount, 0), color: 'text-emerald-500' },
+          { label: 'სულ ხარჯები', val: Math.abs(transactions.filter(t => t.type === 'expense').reduce((a, b) => a + b.amount, 0)), color: 'text-rose-500' },
+          { label: 'სალდო', val: transactions.reduce((a, b) => a + b.amount, 0), color: 'text-primary' },
+        ].map(s => (
+          <div key={s.label} className="bg-card border border-border rounded-xl p-4 text-center">
+            <p className="text-xs text-muted-foreground mb-1">{s.label}</p>
+            <p className={`font-display font-black text-lg ${s.color}`}>{s.val.toLocaleString()} ₾</p>
+          </div>
+        ))}
+      </div>
+
+      {/* Table */}
+      <div className="bg-card border border-border rounded-2xl overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b border-border bg-muted/30">
+                <th className="text-left px-4 py-3 text-xs font-bold text-muted-foreground uppercase tracking-wide">ID</th>
+                <th className="text-left px-4 py-3 text-xs font-bold text-muted-foreground uppercase tracking-wide">აღწერა</th>
+                <th className="text-left px-4 py-3 text-xs font-bold text-muted-foreground uppercase tracking-wide">კატეგ.</th>
+                <th className="text-left px-4 py-3 text-xs font-bold text-muted-foreground uppercase tracking-wide">თარიღი</th>
+                <th className="text-left px-4 py-3 text-xs font-bold text-muted-foreground uppercase tracking-wide">სტატუსი</th>
+                <th className="text-right px-4 py-3 text-xs font-bold text-muted-foreground uppercase tracking-wide">თანხა</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filtered.map((tx, i) => (
+                <motion.tr
+                  key={tx.id}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: i * 0.03 }}
+                  className="border-b border-border/40 last:border-0 hover:bg-muted/30 transition-colors"
+                >
+                  <td className="px-4 py-3 font-mono text-xs text-muted-foreground">{tx.id}</td>
+                  <td className="px-4 py-3">
+                    <div className="flex items-center gap-2">
+                      <div className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 ${
+                        tx.type === 'income' ? 'bg-emerald-500/10 text-emerald-500' : 'bg-rose-500/10 text-rose-500'
+                      }`}>
+                        {tx.type === 'income' ? <ArrowUpRight size={11} /> : <ArrowDownLeft size={11} />}
+                      </div>
+                      <span className="font-medium text-sm">{tx.desc}</span>
+                    </div>
+                  </td>
+                  <td className="px-4 py-3">
+                    <span className="text-xs bg-muted px-2 py-1 rounded-lg font-medium">{tx.cat}</span>
+                  </td>
+                  <td className="px-4 py-3 text-xs text-muted-foreground font-mono">{tx.date}</td>
+                  <td className="px-4 py-3">
+                    <span className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-1 rounded-full ${
+                      tx.status === 'completed'
+                        ? 'bg-emerald-500/10 text-emerald-600'
+                        : 'bg-amber-500/10 text-amber-600'
+                    }`}>
+                      {tx.status === 'completed' ? <CheckCircle2 size={10} /> : <Clock size={10} />}
+                      {tx.status === 'completed' ? 'შესრულდა' : 'მოლოდინი'}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3 text-right">
+                    <span className={`font-mono font-bold text-sm ${tx.type === 'income' ? 'text-emerald-500' : 'text-rose-500'}`}>
+                      {tx.type === 'income' ? '+' : ''}{tx.amount.toLocaleString()} ₾
+                    </span>
+                  </td>
+                </motion.tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Payroll Tab ────────────────────────────────────────────
+function PayrollTab() {
+  const totalSalary = employees.reduce((a, b) => a + b.salary + b.bonus, 0);
+  const paidCount = employees.filter(e => e.status === 'paid').length;
+
+  return (
+    <div className="space-y-5">
+      {/* Stats */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        {[
+          { label: 'სულ თანამშრომელი', value: employees.length.toString(), icon: Users, color: 'primary' },
+          { label: 'ხელფასების ფონდი', value: `${totalSalary.toLocaleString()} ₾`, icon: Wallet, color: 'emerald' },
+          { label: 'გადახდილი', value: `${paidCount}/${employees.length}`, icon: CheckCircle2, color: 'emerald' },
+          { label: 'მომლოდინე', value: `${employees.length - paidCount}`, icon: Clock, color: 'amber' },
+        ].map((s, i) => (
+          <motion.div key={s.label} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.06 }}
+            className="bg-card border border-border rounded-2xl p-5">
+            <div className={`w-9 h-9 rounded-xl flex items-center justify-center mb-3 ${colorMap[s.color] || 'bg-amber-500/10 text-amber-500'}`}>
+              <s.icon size={16} />
+            </div>
+            <p className="font-display font-black text-xl">{s.value}</p>
+            <p className="text-xs text-muted-foreground mt-0.5">{s.label}</p>
+          </motion.div>
+        ))}
+      </div>
+
+      {/* Employee table */}
+      <div className="bg-card border border-border rounded-2xl overflow-hidden">
+        <div className="flex items-center justify-between p-5 border-b border-border">
+          <div>
+            <h3 className="font-display font-bold text-base">თანამშრომლები</h3>
+            <p className="text-xs text-muted-foreground">ივნისი 2025 — ხელფასების ვედომობა</p>
+          </div>
+          <div className="flex gap-2">
+            <button className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl bg-muted text-muted-foreground hover:bg-muted/80 transition-all">
+              <Download size={13} /> RS.ge-ზე ატვირთვა
+            </button>
+            <button className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl gradient-bg text-white shadow-md shadow-primary/20">
+              <Plus size={13} /> დამატება
+            </button>
+          </div>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b border-border bg-muted/30">
+                <th className="text-left px-5 py-3 text-xs font-bold text-muted-foreground uppercase tracking-wide">თანამშრომელი</th>
+                <th className="text-left px-4 py-3 text-xs font-bold text-muted-foreground uppercase tracking-wide">პოზიცია</th>
+                <th className="text-right px-4 py-3 text-xs font-bold text-muted-foreground uppercase tracking-wide">სამ. საათები</th>
+                <th className="text-right px-4 py-3 text-xs font-bold text-muted-foreground uppercase tracking-wide">სარგო</th>
+                <th className="text-right px-4 py-3 text-xs font-bold text-muted-foreground uppercase tracking-wide">ბონუსი</th>
+                <th className="text-right px-4 py-3 text-xs font-bold text-muted-foreground uppercase tracking-wide">სულ</th>
+                <th className="text-center px-4 py-3 text-xs font-bold text-muted-foreground uppercase tracking-wide">სტატუსი</th>
+              </tr>
+            </thead>
+            <tbody>
+              {employees.map((emp, i) => (
+                <motion.tr
+                  key={emp.id}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: i * 0.05 }}
+                  className="border-b border-border/40 last:border-0 hover:bg-muted/30 transition-colors"
+                >
+                  <td className="px-5 py-3">
+                    <div className="flex items-center gap-3">
+                      <div className="w-8 h-8 gradient-bg rounded-full flex items-center justify-center text-white text-xs font-bold shrink-0">
+                        {emp.name.split(' ').map(n => n[0]).join('')}
+                      </div>
+                      <span className="font-medium">{emp.name}</span>
+                    </div>
+                  </td>
+                  <td className="px-4 py-3 text-sm text-muted-foreground">{emp.role}</td>
+                  <td className="px-4 py-3 text-right font-mono text-sm">{emp.hours}h</td>
+                  <td className="px-4 py-3 text-right font-mono font-semibold">{emp.salary.toLocaleString()} ₾</td>
+                  <td className="px-4 py-3 text-right font-mono text-emerald-500">
+                    {emp.bonus > 0 ? `+${emp.bonus} ₾` : '—'}
+                  </td>
+                  <td className="px-4 py-3 text-right font-mono font-black">{(emp.salary + emp.bonus).toLocaleString()} ₾</td>
+                  <td className="px-4 py-3 text-center">
+                    <span className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full ${
+                      emp.status === 'paid'
+                        ? 'bg-emerald-500/10 text-emerald-600'
+                        : 'bg-amber-500/10 text-amber-600'
+                    }`}>
+                      {emp.status === 'paid' ? <CheckCircle2 size={10} /> : <Clock size={10} />}
+                      {emp.status === 'paid' ? 'გადახდილი' : 'მომლოდინე'}
+                    </span>
+                  </td>
+                </motion.tr>
+              ))}
+            </tbody>
+            <tfoot>
+              <tr className="bg-muted/20 border-t-2 border-border">
+                <td colSpan={3} className="px-5 py-3 font-bold text-sm">სულ</td>
+                <td className="px-4 py-3 text-right font-mono font-black">{employees.reduce((a, b) => a + b.salary, 0).toLocaleString()} ₾</td>
+                <td className="px-4 py-3 text-right font-mono font-black text-emerald-500">+{employees.reduce((a, b) => a + b.bonus, 0).toLocaleString()} ₾</td>
+                <td className="px-4 py-3 text-right font-mono font-black text-primary">{totalSalary.toLocaleString()} ₾</td>
+                <td />
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+
+      {/* Payroll breakdown */}
+      <div className="bg-card border border-border rounded-2xl p-5">
+        <h3 className="font-display font-bold text-base mb-4">გადასახადების გაანგარიშება</h3>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          {[
+            { label: 'საშემოსავლო გადასახ. (20%)', value: `${Math.round(totalSalary * 0.2).toLocaleString()} ₾`, note: 'RS.ge' },
+            { label: 'პენსიის ფონდი (2%)', value: `${Math.round(totalSalary * 0.02).toLocaleString()} ₾`, note: 'ავტომ.' },
+            { label: 'დამსაქმ. პენსია (2%)', value: `${Math.round(totalSalary * 0.02).toLocaleString()} ₾`, note: 'ავტომ.' },
+            { label: 'სულ გადასახდელი', value: `${Math.round(totalSalary * 1.04).toLocaleString()} ₾`, note: 'ჯამი', highlight: true },
+          ].map(item => (
+            <div key={item.label} className={`p-4 rounded-xl border ${item.highlight ? 'border-primary/30 bg-primary/5' : 'border-border bg-muted/30'}`}>
+              <p className="text-xs text-muted-foreground mb-2">{item.label}</p>
+              <p className={`font-display font-black text-lg ${item.highlight ? 'text-primary' : ''}`}>{item.value}</p>
+              <span className="text-[10px] font-mono text-muted-foreground/60 bg-muted px-1.5 py-0.5 rounded mt-1 inline-block">{item.note}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Reports Tab ────────────────────────────────────────────
+function ReportsTab() {
+  const reports = [
+    {
+      id: 'turnover',
+      title: 'ბრუნვითი უწყისი',
+      desc: 'ყველა ანგარიშის სადებეტო/საკრედიტო ბრუნვა პერიოდის მიხედვით',
+      icon: RefreshCw,
+      color: 'primary',
+      format: 'XLS / PDF',
+    },
+    {
+      id: 'balance',
+      title: 'ბალანსი',
+      desc: 'კომპანიის ფინანსური მდგომარეობა — აქტივები, ვალდებულებები, კაპიტალი',
+      icon: Scale,
+      color: 'violet',
+      format: 'XLS / PDF',
+    },
+    {
+      id: 'pnl',
+      title: 'მოგება/ზარალი',
+      desc: 'შემოსავლები, ხარჯები, EBITDA, წმინდა მოგება',
+      icon: PieChart,
+      color: 'emerald',
+      format: 'XLS / PDF',
+    },
+    {
+      id: 'cashflow',
+      title: 'ფულის მოძრაობა',
+      desc: 'ოპერაციული, საინვესტიციო და საფინანსო cash flow',
+      icon: Banknote,
+      color: 'amber',
+      format: 'XLS / PDF',
+    },
+    {
+      id: 'sales',
+      title: 'გაყიდვების ანგარიში',
+      desc: 'გაყიდვები პროდუქტის, კატეგორიის, ბრენდის, თარიღის მიხედვით',
+      icon: ShoppingCart,
+      color: 'primary',
+      format: 'XLS / PDF / CSV',
+    },
+    {
+      id: 'inventory',
+      title: 'მარაგების ანგარიში',
+      desc: 'საწყობის ნაშთები, შემოვარდნა, გაცემა, შეფასება',
+      icon: Package,
+      color: 'rose',
+      format: 'XLS / PDF',
+    },
+    {
+      id: 'payroll',
+      title: 'ხელფასების ვედომობა',
+      desc: 'ხელფასების დარიცხვა, გადასახადები, RS.ge ფაილი',
+      icon: UserCheck,
+      color: 'violet',
+      format: 'RS.ge XML / XLS',
+    },
+    {
+      id: 'debtors',
+      title: 'დებიტ/კრედიტ ანაგარიში',
+      desc: 'მიღებული და გასაცემი ვალდებულებები პარტნიორების მიხედვით',
+      icon: Briefcase,
+      color: 'amber',
+      format: 'XLS / PDF',
+    },
+  ];
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between">
+        <div>
+          <h3 className="font-display font-bold text-base">ფინანსური ანგარიშები</h3>
+          <p className="text-xs text-muted-foreground">FINA & ORIS-ის სტანდარტის მიხედვით</p>
+        </div>
+        <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 text-xs text-muted-foreground bg-muted px-3 py-2 rounded-xl">
+            <Calendar size={13} />
+            ივნისი 2025
+          </div>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        {reports.map((rep, i) => (
+          <motion.div
+            key={rep.id}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: i * 0.04 }}
+            className="bg-card border border-border rounded-2xl p-5 hover:border-primary/30 transition-all group cursor-pointer"
+          >
+            <div className="flex items-start gap-4">
+              <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${colorMap[rep.color] || 'bg-amber-500/10 text-amber-500'}`}>
+                <rep.icon size={18} />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="font-semibold text-sm group-hover:text-primary transition-colors">{rep.title}</p>
+                <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">{rep.desc}</p>
+                <div className="flex items-center justify-between mt-3">
+                  <span className="text-[10px] font-mono bg-muted px-2 py-1 rounded-lg text-muted-foreground">{rep.format}</span>
+                  <button className="flex items-center gap-1 text-xs text-primary hover:underline opacity-0 group-hover:opacity-100 transition-opacity">
+                    <Download size={11} /> გადმოწერა
+                  </button>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ── Integrations Tab ───────────────────────────────────────
+function IntegrationsTab() {
+  const integrations = [
+    {
+      id: 'fina',
+      name: 'FINA',
+      desc: 'ბუღალტრული პლატფორმა — გაყიდვების, შესყიდვების, ხელფასების, ბალანსის სინქრონიზაცია',
+      logo: '🏛️',
+      status: 'connected',
+      lastSync: '5 წუთის წინ',
+      features: ['ტრანზაქციები', 'ხელფასები', 'ბალანსი', 'RS.ge'],
+      url: 'https://fina.ge',
+    },
+    {
+      id: 'oris',
+      name: 'ORIS',
+      desc: 'ERP სისტემა — ბუღალტრული აღრიცხვა, მარაგები, დისტრიბუცია, ანგარიშები',
+      logo: '⚙️',
+      status: 'connected',
+      lastSync: '1 საათის წინ',
+      features: ['ERP', 'მარაგები', 'ანგარიში', 'გაყიდვები'],
+      url: 'https://oris.ge',
+    },
+    {
+      id: 'rs',
+      name: 'RS.ge',
+      desc: 'შემოსავლების სამსახური — ელ-ანგარიშ-ფაქტურები, ხელფასების ფაილი',
+      logo: '🇬🇪',
+      status: 'connected',
+      lastSync: '30 წუთის წინ',
+      features: ['ა/ფაქტურა', 'ხელფასი', 'VAT', 'ექსპორტი'],
+      url: 'https://rs.ge',
+    },
+    {
+      id: 'tbc',
+      name: 'TBC Bank API',
+      desc: 'საბანკო ამონაწერის ავტომატური ჩატვირთვა, ლარის კონვერტაცია',
+      logo: '🏦',
+      status: 'connected',
+      lastSync: '1 ს-ის წინ',
+      features: ['ამონაწერი', 'კონვერტ.', 'გადახდა'],
+      url: '#',
+    },
+    {
+      id: 'bog',
+      name: 'Bank of Georgia API',
+      desc: 'საქართველოს ბანკის ინტეგრაცია — ონლაინ გადახდები, ამონაწერი',
+      logo: '🏦',
+      status: 'disconnected',
+      lastSync: null,
+      features: ['ამონაწერი', 'გადახდა'],
+      url: '#',
+    },
+    {
+      id: 'nbg',
+      name: 'ეროვნული ბანკი (NBG)',
+      desc: 'ვალუტის კურსების ავტომატური განახლება NBG-ს API-დან',
+      logo: '💱',
+      status: 'connected',
+      lastSync: '10 წუთის წინ',
+      features: ['კურსები', 'ვალუტა'],
+      url: '#',
+    },
+  ];
+
+  return (
+    <div className="space-y-4">
+      <div>
+        <h3 className="font-display font-bold text-base">ინტეგრაციები</h3>
+        <p className="text-xs text-muted-foreground">გარე სისტემებთან კავშირი — FINA, ORIS, RS.ge, ბანკები</p>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {integrations.map((int, i) => (
+          <motion.div
+            key={int.id}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: i * 0.05 }}
+            className={`bg-card border rounded-2xl p-5 transition-all ${
+              int.status === 'connected' ? 'border-border hover:border-emerald-500/30' : 'border-border/60 opacity-70'
+            }`}
+          >
+            <div className="flex items-start justify-between mb-4">
+              <div className="flex items-center gap-3">
+                <span className="text-2xl">{int.logo}</span>
+                <div>
+                  <p className="font-display font-bold text-sm">{int.name}</p>
+                  <div className="flex items-center gap-1.5 mt-0.5">
+                    <span className={`w-1.5 h-1.5 rounded-full ${int.status === 'connected' ? 'bg-emerald-400' : 'bg-muted-foreground/40'}`} />
+                    <span className="text-[11px] text-muted-foreground">
+                      {int.status === 'connected' ? `სინქრ.: ${int.lastSync}` : 'გათიშული'}
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <div className="flex items-center gap-1.5">
+                {int.url !== '#' && (
+                  <a href={int.url} target="_blank" rel="noopener noreferrer"
+                    className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors">
+                    <ExternalLink size={13} />
+                  </a>
+                )}
+                <button className={`text-xs font-semibold px-3 py-1.5 rounded-xl transition-all ${
+                  int.status === 'connected'
+                    ? 'bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20'
+                    : 'gradient-bg text-white shadow-md shadow-primary/20'
+                }`}>
+                  {int.status === 'connected' ? 'დაკავშირ.' : 'დაკავშირება'}
+                </button>
+              </div>
+            </div>
+            <p className="text-xs text-muted-foreground leading-relaxed mb-3">{int.desc}</p>
+            <div className="flex flex-wrap gap-1.5">
+              {int.features.map(f => (
+                <span key={f} className="text-[10px] font-medium bg-muted px-2 py-1 rounded-lg text-muted-foreground">{f}</span>
+              ))}
+            </div>
+          </motion.div>
+        ))}
+      </div>
+
+      {/* Sync log */}
+      <div className="bg-card border border-border rounded-2xl p-5">
+        <h4 className="font-semibold text-sm mb-3 flex items-center gap-2">
+          <RefreshCw size={14} className="text-primary" /> სინქრონიზაციის ჟურნალი
+        </h4>
+        <div className="space-y-2">
+          {[
+            { time: '15:42', sys: 'FINA', action: 'ტრანზაქციები სინქრ. (23 ჩანაწერი)', ok: true },
+            { time: '15:30', sys: 'NBG', action: 'ვალუტის კურსი განახლდა — USD 2.72, EUR 2.98', ok: true },
+            { time: '15:12', sys: 'ORIS', action: 'მარაგების ნაშთი სინქრ. (127 პოზ.)', ok: true },
+            { time: '14:55', sys: 'RS.ge', action: 'ა/ფაქტურა #INV-2024-0891 გაიგზავნა', ok: true },
+            { time: '14:20', sys: 'TBC Bank', action: 'ამონაწერი ჩაიტვირთა (8 ოპ.)', ok: true },
+          ].map((log, i) => (
+            <div key={i} className="flex items-center gap-3 text-xs">
+              <span className="font-mono text-muted-foreground/60 w-10 shrink-0">{log.time}</span>
+              <span className="font-bold text-primary w-16 shrink-0">{log.sys}</span>
+              <span className="text-muted-foreground flex-1">{log.action}</span>
+              <CheckCircle2 size={12} className="text-emerald-500 shrink-0" />
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Main Component ─────────────────────────────────────────
+export default function Accounting() {
+  const [activeTab, setActiveTab] = useState('overview');
+
+  return (
+    <AdminLayout title="ბუღალტერია" subtitle="ფინანსური მიმოხილვა · ივნისი 2025">
+      {/* Tab Bar */}
+      <div className="flex items-center gap-1 mb-6 bg-muted/40 p-1 rounded-2xl w-full overflow-x-auto">
+        {TABS.map(tab => (
+          <button
+            key={tab.id}
+            onClick={() => setActiveTab(tab.id)}
+            className={`relative flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap transition-all flex-shrink-0 ${
+              activeTab === tab.id ? 'text-white' : 'text-muted-foreground hover:text-foreground'
+            }`}
+          >
+            {activeTab === tab.id && (
+              <motion.div
+                layoutId="accounting-tab"
+                className="absolute inset-0 gradient-bg rounded-xl shadow-lg shadow-primary/20"
+                transition={{ type: 'spring', bounce: 0.2, duration: 0.4 }}
+              />
+            )}
+            <tab.icon size={15} className="relative z-10 shrink-0" />
+            <span className="relative z-10">{tab.label}</span>
+          </button>
+        ))}
+      </div>
+
+      {/* Tab Content */}
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={activeTab}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8 }}
+          transition={{ duration: 0.2 }}
+        >
+          {activeTab === 'overview' && <OverviewTab />}
+          {activeTab === 'transactions' && <TransactionsTab />}
+          {activeTab === 'payroll' && <PayrollTab />}
+          {activeTab === 'reports' && <ReportsTab />}
+          {activeTab === 'integrations' && <IntegrationsTab />}
+        </motion.div>
+      </AnimatePresence>
+    </AdminLayout>
+  );
+}

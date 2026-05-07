@@ -12,6 +12,15 @@ export const createAuth = (baseURL: string, env: any) =>
     emailAndPassword: { enabled: true },
     secret: env.BETTER_AUTH_SECRET || "marte-dev-secret-2025",
     baseURL,
+    advanced: {
+      useSecureCookies: false,
+      crossSubDomainCookies: { enabled: false },
+      defaultCookieAttributes: {
+        secure: false,
+        sameSite: "lax",
+        httpOnly: false,
+      },
+    },
     trustedOrigins: async (request: Request) => {
       const origin = request?.headers.get("origin");
       if (origin) return [origin];

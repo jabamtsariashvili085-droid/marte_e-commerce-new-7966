@@ -6,7 +6,7 @@ import { signOut } from '../lib/auth-client';
 import {
   LayoutDashboard, Package, ShoppingBag, BarChart3,
   Monitor, Settings, ChevronLeft, ChevronRight,
-  Bell, User, LogOut, Menu, X, Home
+  Bell, User, LogOut, Menu, X, Home, Calculator
 } from 'lucide-react';
 
 const navItems = [
@@ -14,6 +14,7 @@ const navItems = [
   { path: '/admin/inventory', icon: Package, labelKey: 'admin.inventory' },
   { path: '/admin/orders', icon: ShoppingBag, labelKey: 'admin.orders' },
   { path: '/admin/analytics', icon: BarChart3, labelKey: 'admin.analytics' },
+  { path: '/admin/accounting', icon: Calculator, labelKey: 'admin.accounting' },
   { path: '/pos', icon: Monitor, labelKey: 'admin.pos' },
   { path: '/admin/settings', icon: Settings, labelKey: 'admin.settings' },
 ];

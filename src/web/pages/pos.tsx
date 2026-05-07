@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, lazy, Suspense } from 'react';
+import { useState, useRef, useEffect, useCallback, lazy, Suspense } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'wouter';
@@ -6,11 +6,12 @@ import {
   Search, Scan, X, Plus, Minus, Trash2, Printer,
   CreditCard, Banknote, RefreshCw, FileText,
   Calculator, ChevronRight, Check, Home, AlertCircle,
-  Download, Camera
+  Download, Camera, Usb
 } from 'lucide-react';
 import { products } from '../lib/products';
 import type { Product } from '../lib/store';
 import { generateReceiptPDF } from '../lib/pdf-receipt';
+import { useBarcodeInput } from '../hooks/useBarcodeInput';
 
 const BarcodeScanner = lazy(() => import('../components/BarcodeScanner'));
 
@@ -70,12 +71,28 @@ export default function POS() {
     }
   };
 
-  const handleScanResult = (code: string) => {
+  const handleScanResult = useCallback((code: string) => {
     const found = products.find(p => p.barcode === code || p.sku === code);
     if (found) addToSale(found);
     else setQuery(code);
     setShowScanner(false);
-  };
+  }, []);
+
+  // Global USB barcode scanner — works without opening modal
+  useBarcodeInput({
+    onScan: useCallback((code: string) => {
+      if (showScanner) return; // modal handles it
+      const found = products.find(p => p.barcode === code || p.sku === code);
+      if (found) {
+        addToSale(found);
+        // Brief visual flash
+        setQuery('');
+      } else {
+        setQuery(code);
+      }
+    }, [showScanner]),
+    enabled: !showScanner,
+  });
 
   const handlePay = () => { if (saleItems.length > 0) setShowReceipt(true); };
 
@@ -332,10 +349,18 @@ export default function POS() {
               <input ref={searchRef} value={query} onChange={e => setQuery(e.target.value)} onKeyDown={handleBarcodeInput}
                 placeholder={`${t('pos.search_product')} · Enter=სკანი`}
                 className="w-full pl-9 pr-14 py-2.5 rounded-xl bg-card border border-border focus:border-primary focus:outline-none text-sm" />
-              <button onClick={() => setShowScanner(true)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1 text-primary hover:text-primary/80 transition-colors">
-                <Camera size={16} />
-              </button>
+              <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
+                {/* USB always-on indicator */}
+                <div className="flex items-center gap-0.5 px-1.5 py-1 rounded-lg bg-muted/80 border border-border/50" title="USB სკანერი ჩართულია">
+                  <Usb size={11} className="text-emerald-500" />
+                  <span className="text-[9px] font-bold text-emerald-500 hidden sm:block">USB</span>
+                </div>
+                {/* Camera scanner button */}
+                <button onClick={() => setShowScanner(true)}
+                  className="flex items-center gap-1 px-1.5 py-1 rounded-lg bg-primary/10 hover:bg-primary/20 text-primary transition-colors" title="კამერით სკანირება">
+                  <Camera size={14} />
+                </button>
+              </div>
             </div>
             <div className="flex gap-1.5 overflow-x-auto scrollbar-hide">
               {cats.map(cat => (

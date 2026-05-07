@@ -34,6 +34,7 @@
     "runable-website-runtime": "^0.0.14",
     "tailwind-merge": "^3.5.0",
     "three": "^0.184.0",
+    "vite-plugin-pwa": "^1.3.0",
     "wouter": "^3.9.0",
     "zod": "^4.3.6",
     "zustand": "^5.0.13"

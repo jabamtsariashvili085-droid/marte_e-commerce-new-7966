@@ -14,6 +14,7 @@ import Inventory from "./pages/admin/inventory";
 import Orders from "./pages/admin/orders";
 import Analytics from "./pages/admin/analytics";
 import Settings from "./pages/admin/settings";
+import Accounting from "./pages/admin/accounting";
 import POS from "./pages/pos";
 import SignIn from "./pages/sign-in";
 import { useSession } from "./lib/auth-client";
@@ -78,6 +79,9 @@ function Layout() {
             </Route>
             <Route path="/admin/analytics">
               <AdminGuard><Analytics /></AdminGuard>
+            </Route>
+            <Route path="/admin/accounting">
+              {() => <Accounting />}
             </Route>
             <Route path="/admin/settings">
               <AdminGuard><Settings /></AdminGuard>
