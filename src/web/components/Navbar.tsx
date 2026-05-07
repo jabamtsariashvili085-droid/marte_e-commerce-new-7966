@@ -4,25 +4,15 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import {
   Search, ShoppingCart, Sun, Moon, Monitor, Menu, X,
-  ChevronDown, Laptop, Smartphone, Headphones, Watch, Speaker, Zap
 } from 'lucide-react';
 import { useCartStore, useThemeStore, useLanguageStore, useUIStore } from '../lib/store';
 import i18n from '../lib/i18n';
-
-const categoryIcons: Record<string, React.ElementType> = {
-  phones: Smartphone,
-  speakers: Speaker,
-  headphones: Headphones,
-  tablets: Laptop,
-  smartwatches: Watch,
-  accessories: Zap,
-};
+import MegaMenu from './MegaMenu';
 
 export default function Navbar() {
   const { t } = useTranslation();
   const [location] = useLocation();
   const [scrolled, setScrolled] = useState(false);
-  const [catOpen, setCatOpen] = useState(false);
   const { itemCount } = useCartStore();
   const { theme, setTheme } = useThemeStore();
   const { language, setLanguage } = useLanguageStore();
@@ -43,8 +33,6 @@ export default function Navbar() {
 
   const themeIcons = { light: Sun, dark: Moon, system: Monitor };
   const ThemeIcon = themeIcons[theme];
-
-  const cats = ['phones', 'speakers', 'headphones', 'tablets', 'smartwatches', 'accessories'];
 
   const isAdmin = location.startsWith('/admin') || location.startsWith('/pos');
 
@@ -87,43 +75,8 @@ export default function Navbar() {
               </motion.span>
             </Link>
 
-            {/* Categories Dropdown */}
-            <div className="relative" onMouseEnter={() => setCatOpen(true)} onMouseLeave={() => setCatOpen(false)}>
-              <button className="px-4 py-2 rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1">
-                {t('nav.categories')}
-                <motion.span animate={{ rotate: catOpen ? 180 : 0 }} transition={{ duration: 0.2 }}>
-                  <ChevronDown size={14} />
-                </motion.span>
-              </button>
-              <AnimatePresence>
-                {catOpen && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 8, scale: 0.97 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: 8, scale: 0.97 }}
-                    transition={{ duration: 0.15 }}
-                    className="absolute top-full left-0 mt-1 w-56 bg-card border border-border rounded-xl shadow-xl overflow-hidden"
-                  >
-                    {cats.map((cat) => {
-                      const Icon = categoryIcons[cat] || Zap;
-                      return (
-                        <Link key={cat} href={`/products?category=${cat}`}>
-                          <div
-                            className="flex items-center gap-3 px-4 py-3 hover:bg-muted transition-colors cursor-pointer"
-                            onClick={() => setCatOpen(false)}
-                          >
-                            <div className="w-7 h-7 rounded-md bg-primary/10 flex items-center justify-center">
-                              <Icon size={14} className="text-primary" />
-                            </div>
-                            <span className="text-sm font-medium">{t(`categories.${cat}`)}</span>
-                          </div>
-                        </Link>
-                      );
-                    })}
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
+            {/* Categories Mega Menu */}
+            <MegaMenu />
 
             <Link href="/products">
               <motion.span

@@ -1,12 +1,10 @@
-import { lazy, Suspense } from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight, ChevronRight, Zap, Shield, Truck, Headphones } from 'lucide-react';
 import { Link } from 'wouter';
 import ProductCard from '../components/ProductCard';
 import { products, categories } from '../lib/products';
-
-const Hero3D = lazy(() => import('../components/Hero3D'));
+import HeroVisual from '../components/HeroVisual';
 
 const containerVariants = {
   hidden: {},
@@ -109,13 +107,7 @@ export default function Index() {
               transition={{ duration: 0.8, delay: 0.3 }}
               className="hidden md:block h-[600px] relative"
             >
-              <Suspense fallback={
-                <div className="w-full h-full flex items-center justify-center">
-                  <div className="w-16 h-16 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-                </div>
-              }>
-                <Hero3D />
-              </Suspense>
+              <HeroVisual />
             </motion.div>
           </div>
         </div>
