@@ -1,14 +1,16 @@
-import { useState } from 'react';
+import { useState, lazy, Suspense } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { useParams, Link } from 'wouter';
 import {
   ShoppingCart, Heart, Star, ChevronRight, Package,
-  Shield, Truck, Check, Share2, ChevronLeft, ChevronRight as ChevronR
+  Shield, Truck, Check, Share2
 } from 'lucide-react';
 import { products } from '../lib/products';
 import { useCartStore, useLanguageStore } from '../lib/store';
 import ProductCard from '../components/ProductCard';
+
+const Product3DViewer = lazy(() => import('../components/Product3DViewer'));
 
 export default function ProductDetail() {
   const { t } = useTranslation();
@@ -61,38 +63,21 @@ export default function ProductDetail() {
 
         {/* Product Layout */}
         <div className="grid md:grid-cols-2 gap-12 mb-20">
-          {/* Gallery */}
+          {/* Gallery — 3D tilt card is the primary view */}
           <div className="space-y-4">
-            <div className="relative aspect-square rounded-2xl overflow-hidden bg-muted group">
-              <motion.img
-                key={activeImg}
-                initial={{ opacity: 0, scale: 0.98 }}
-                animate={{ opacity: 1, scale: 1 }}
-                src={product.images[activeImg] || product.image}
-                alt={product.name}
-                className="w-full h-full object-cover"
-              />
+            {/* 3D tilt card — main image */}
+            <Suspense fallback={
+              <div className="aspect-square rounded-2xl bg-muted animate-pulse flex items-center justify-center">
+                <div className="w-10 h-10 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+              </div>
+            }>
+              <Product3DViewer product={product} />
+            </Suspense>
 
-              {product.images.length > 1 && (
-                <>
-                  <button
-                    onClick={() => setActiveImg(Math.max(0, activeImg - 1))}
-                    className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-background/80 backdrop-blur-sm border border-border flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
-                  >
-                    <ChevronLeft size={16} />
-                  </button>
-                  <button
-                    onClick={() => setActiveImg(Math.min(product.images.length - 1, activeImg + 1))}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-background/80 backdrop-blur-sm border border-border flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
-                  >
-                    <ChevronR size={16} />
-                  </button>
-                </>
-              )}
-
-              {/* Badges */}
-              {product.badge && (
-                <div className="absolute top-4 left-4">
+            {/* Badge row */}
+            {(product.badge || product.originalPrice) && (
+              <div className="flex items-center gap-2">
+                {product.badge && (
                   <span className={`px-3 py-1 rounded-full text-xs font-bold uppercase ${
                     product.badge === 'new' ? 'bg-emerald-500 text-white' :
                     product.badge === 'sale' ? 'gradient-bg text-white' :
@@ -100,10 +85,14 @@ export default function ProductDetail() {
                   }`}>
                     {product.badge === 'sale' && discount ? `-${discount}%` : t(`products.${product.badge}`)}
                   </span>
-                </div>
-              )}
-            </div>
+                )}
+                <span className="text-xs text-muted-foreground font-mono">
+                  Hover to tilt · Click to open 3D viewer
+                </span>
+              </div>
+            )}
 
+            {/* Thumbnail strip — alternate angles */}
             {product.images.length > 1 && (
               <div className="flex gap-3">
                 {product.images.map((img, i) => (

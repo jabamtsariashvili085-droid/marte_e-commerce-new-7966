@@ -1,31 +1,17 @@
-# Marte Build Progress
+# Marte — Full Polish Sprint
 
-## Done
-- [x] website_init
-- [x] install deps (framer-motion, lucide-react, i18next, react-i18next, @react-three/fiber, @react-three/drei, three, zustand)
-- [x] styles.css (Syne + DM Sans + JetBrains Mono, indigo-violet accent)
-- [x] design.md
-- [x] lib/i18n.ts (KA, EN, RU)
-- [x] lib/store.ts (cart, theme, language, ui)
-- [x] lib/products.ts (12 products)
-- [x] components/provider.tsx
-- [x] components/Navbar.tsx
-- [x] components/CartDrawer.tsx
-- [x] components/SearchOverlay.tsx
-- [x] components/ProductCard.tsx
-- [x] components/Hero3D.tsx
-- [x] pages/index.tsx (full landing page)
-
-## COMPLETED ✅
-- [ ] pages/products.tsx
-- [ ] pages/product-detail.tsx
-- [ ] pages/admin/ (dashboard layout + overview + inventory + orders + analytics)
-- [ ] pages/pos.tsx
-- [ ] pages/checkout.tsx
-- [ ] app.tsx (routing)
-
-## TODO
-- [ ] app.tsx update with all routes
-- [ ] build check
-- [ ] preview check
-- [ ] deliver
+## Tasks
+- [ ] 1. Install deps (better-auth, jspdf, html2canvas, @zxing/browser)
+- [ ] 2. DB schema (products, orders, pos_sales) + auth schema
+- [ ] 3. API: auth routes, products CRUD, orders API
+- [ ] 4. Auth client + useAuth hook
+- [ ] 5. Login page (premium design)
+- [ ] 6. AdminGuard — protect all /admin + /pos routes
+- [ ] 7. ProductCard 3D tilt (all cards)
+- [ ] 8. Skeleton loaders (products, product detail)
+- [ ] 9. Page transitions (AnimatePresence on routes)
+- [ ] 10. Camera barcode scanner component (POS)
+- [ ] 11. Receipt PDF download (jspdf)
+- [ ] 12. Mobile POS improvements
+- [ ] 13. Supabase note in settings (placeholder toggle)
+- [ ] 14. Build check + preview check

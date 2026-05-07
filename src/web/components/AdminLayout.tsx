@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useLocation } from 'wouter';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
+import { signOut } from '../lib/auth-client';
 import {
   LayoutDashboard, Package, ShoppingBag, BarChart3,
   Monitor, Settings, ChevronLeft, ChevronRight,
@@ -75,10 +76,13 @@ export default function AdminLayout({ children, title, subtitle }: AdminLayoutPr
             {!collapsed && <span className="text-sm font-medium">მაღაზია</span>}
           </div>
         </Link>
-        <div className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sidebar-foreground/70 hover:bg-destructive/10 hover:text-destructive transition-all cursor-pointer ${collapsed ? 'justify-center' : ''}`}>
+        <button
+          onClick={() => signOut().then(() => { window.location.href = '/sign-in'; })}
+          className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sidebar-foreground/70 hover:bg-destructive/10 hover:text-destructive transition-all cursor-pointer ${collapsed ? 'justify-center' : ''}`}
+        >
           <LogOut size={18} />
           {!collapsed && <span className="text-sm font-medium">გასვლა</span>}
-        </div>
+        </button>
       </div>
     </div>
   );
